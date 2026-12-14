@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Coffee Rating Application</title>
+    <style>
+        body {
+            background: #f5eee6;
+            font-family: Arial;
+            text-align: center;
+            padding: 20px;
+        }
+        .coffee {
+            background: white;
+            padding: 20px;
+            margin: 15px auto;
+            max-width: 400px;
+            border-radius: 12px;
+        }
+        button {
+            background: #795548;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+        }
+        .leader {
+            border: 3px solid green;
+        }
+    </style>
+</head>
+<body>
+
+<h1>☕ Coffee Rating Application</h1>
+<p>Vote for your favourite coffee!</p>
+
+<div id="coffeeList"></div>
+
+<script>
+async function loadItems() {
+    const response = await fetch('/items');
+    const items = await response.json();
+
+    const list = document.getElementById('coffeeList');
+    list.innerHTML = '';
+
+    items.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'coffee';
+
+        if (index === 0 && item.votes > 0) {
+            div.classList.add('leader');
+        }
+
+        div.innerHTML = `
+            <h2>${item.name}</h2>
+            <p>Votes: ${item.votes}</p>
+            <button onclick="vote(${item.id})">Vote</button>
+        `;
+
+        list.appendChild(div);
+    });
+}
+
+async function vote(id) {
+    await fetch('/items/' + id + '/vote', {
+        method: 'POST'
+    });
+    loadItems();
+}
+
+loadItems();
+</script>
+
+</body>
+</html>
